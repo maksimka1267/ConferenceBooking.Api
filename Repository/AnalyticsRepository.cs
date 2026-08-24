@@ -1,4 +1,4 @@
-﻿using ClickHouse.Client.ADO;
+using ClickHouse.Client.ADO;
 using ClickHouse.Client.Utility;
 using ConferenceBooking.Api.DTOs.Analytics;
 using ConferenceBooking.Api.Models.Analytics;
@@ -61,10 +61,6 @@ public class AnalyticsRepository : IAnalyticsRepository
 
             await command.ExecuteNonQueryAsync();
         }
-        catch
-        {
-            throw;
-        }
         finally
         {
             if (_connection.State != System.Data.ConnectionState.Closed)
@@ -112,10 +108,6 @@ public class AnalyticsRepository : IAnalyticsRepository
             }
 
             return new RevenueReportResponse();
-        }
-        catch
-        {
-            throw;
         }
         finally
         {
@@ -166,10 +158,6 @@ public class AnalyticsRepository : IAnalyticsRepository
 
             return result;
         }
-        catch
-        {
-            throw;
-        }
         finally
         {
             if (_connection.State != System.Data.ConnectionState.Closed)
@@ -218,10 +206,6 @@ public class AnalyticsRepository : IAnalyticsRepository
             }
 
             return result;
-        }
-        catch
-        {
-            throw;
         }
         finally
         {
@@ -281,10 +265,6 @@ public class AnalyticsRepository : IAnalyticsRepository
 
             return new DashboardResponse();
         }
-        catch
-        {
-            throw;
-        }
         finally
         {
             if (_connection.State != System.Data.ConnectionState.Closed)
@@ -340,10 +320,6 @@ public class AnalyticsRepository : IAnalyticsRepository
             }
 
             return result;
-        }
-        catch
-        {
-            throw;
         }
         finally
         {

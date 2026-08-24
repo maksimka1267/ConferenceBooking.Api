@@ -1,14 +1,17 @@
+using ClickHouse.Client.ADO;
 using ConferenceBooking.Api.Data;
+using ConferenceBooking.Api.Helpers;
 using ConferenceBooking.Api.Mappings;
+using ConferenceBooking.Api.Middleware;
 using ConferenceBooking.Api.Repository;
 using ConferenceBooking.Api.Repository.Interfaces;
 using ConferenceBooking.Api.Services;
 using ConferenceBooking.Api.Services.Interfaces;
+using FluentValidation.AspNetCore;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.OpenApi;
 using Serilog;
 using System.Reflection;
-using FluentValidation.AspNetCore;
-using ClickHouse.Client.ADO;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -34,6 +37,15 @@ builder.Services.AddScoped<ClickHouseConnection>(_ =>
 // Controllers
 builder.Services.AddControllers();
 builder.Services.AddFluentValidationAutoValidation();
+
+// Authentication / Authorization
+builder.Services
+    .AddAuthentication(ApiKeyAuthenticationOptions.SchemeName)
+    .AddScheme<ApiKeyAuthenticationOptions, ApiKeyAuthenticationHandler>(
+        ApiKeyAuthenticationOptions.SchemeName,
+        _ => { });
+
+builder.Services.AddAuthorization();
 //Repository
 builder.Services.AddScoped<IConferenceHallRepository, ConferenceHallRepository>();
 builder.Services.AddScoped<IAdditionalServiceRepository, AdditionalServiceRepository>();
@@ -58,6 +70,19 @@ builder.Services.AddSwaggerGen(options =>
     {
         options.IncludeXmlComments(xmlPath);
     }
+
+    options.AddSecurityDefinition(ApiKeyAuthenticationOptions.SchemeName, new OpenApiSecurityScheme
+    {
+        Name = ApiKeyAuthenticationOptions.HeaderName,
+        Type = SecuritySchemeType.ApiKey,
+        In = ParameterLocation.Header,
+        Description = "Admin API key. Required for conference hall / service management and analytics."
+    });
+
+    options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
+    {
+        [new OpenApiSecuritySchemeReference(ApiKeyAuthenticationOptions.SchemeName, document)] = []
+    });
 });
 MapsterConfig.RegisterMappings();
 var app = builder.Build();
@@ -69,8 +94,11 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
+app.UseExceptionHandling();
+
 app.UseHttpsRedirection();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
